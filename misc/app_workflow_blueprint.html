@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workflow Blueprint — Olist Text-to-SQL Analytics Copilot</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0f172a;
+        --card: #1e293b;
+        --sidebar: #0b1220;
+        --border: #334155;
+        --card-border: #263449;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --secondary: #334155;
+        --secondary-foreground: #f8fafc;
+        --link: #60a5fa;
+        --success: #4ade80;
+        --warning: #fbbf24;
+        --error: #f87171;
+      }
+    }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    .node-active { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .sim-highlight { outline: 2px solid var(--success); outline-offset: 2px; transform: translateY(-1px); }
+    .sim-warn { outline: 2px solid var(--warning); outline-offset: 2px; }
+    .sim-error { outline: 2px solid var(--error); outline-offset: 2px; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto p-5 space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 text-xs font-medium text-[var(--muted-foreground)] uppercase tracking-wider">
+          <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Project 01</span>
+          <span>Architecture &amp; Workflow Blueprint</span>
+        </div>
+        <h1 class="text-xl font-bold text-[var(--foreground)]">Olist Text-to-SQL Business Analytics Copilot</h1>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          Bấm vào từng khối để xem chi tiết Input/Output &amp; cách mở rộng, chạy mô phỏng tình huống thật, hoặc bật/tắt tính năng để chốt phạm vi.
+        </p>
+      </div>
+      <nav class="flex flex-wrap gap-2" role="tablist">
+        <button data-tab="pipeline" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">
+          1. Luồng chạy &amp; Mô phỏng
+        </button>
+        <button data-tab="features" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+          2. Bật/Tắt Tính năng
+        </button>
+        <button data-tab="codemap" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+          3. Bản đồ Chỉnh sửa File
+        </button>
+      </nav>
+    </header>
+
+    <!-- TAB 1 -->
+    <section id="tab-pipeline" class="tab-panel space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-semibold">Mô phỏng luồng chạy thực tế (Simulator)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Chọn 1 kịch bản để xem Python, LLM và SQLite phối hợp từng nhịp ra sao.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="runSimulation('happy')" class="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90">
+              ▶ Câu hỏi chuẩn (Top 5)
+            </button>
+            <button onclick="runSimulation('retry')" class="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90">
+              ↻ Lỗi SQL &amp; Tự sửa (Retry)
+            </button>
+            <button onclick="runSimulation('blocked')" class="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90">
+              ⛔ Chặn SQL Injection
+            </button>
+            <button onclick="resetSimulation()" class="px-2.5 py-1.5 rounded-lg text-xs cursor-pointer text-[var(--muted-foreground)] border border-[var(--border)]">
+              Đặt lại
+            </button>
+          </div>
+        </div>
+        <div id="sim-console" class="hidden rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] p-3 text-xs font-mono space-y-1.5"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Luồng A — Data Pipeline (Chạy khi có file mới)</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">100% Python thuần</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button data-node="a1" class="flow-node text-left p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] cursor-pointer transition hover:border-[var(--primary)]">
+                <div class="text-xs font-bold text-[var(--muted-foreground)]">A1 · Generic Loader</div>
+                <div class="text-sm font-semibold mt-0.5">Đọc &amp; Chuẩn hóa</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-1">CSV / Excel / JSON → snake_case</div>
+              </button>
+              <button data-node="a2" class="flow-node text-left p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] cursor-pointer transition hover:border-[var(--primary)]">
+                <div class="text-xs font-bold text-[var(--muted-foreground)]">A2 · Domain Rules</div>
+                <div class="text-sm font-semibold mt-0.5">Luật nghiệp vụ Olist</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-1">Dịch EN, lọc cột thừa, xử lý NULL</div>
+              </button>
+              <button data-node="a3" class="flow-node text-left p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] cursor-pointer transition hover:border-[var(--primary)]">
+                <div class="text-xs font-bold text-[var(--muted-foreground)]">A3 · Storage</div>
+                <div class="text-sm font-semibold mt-0.5">SQLite Database</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-1">4 bảng sạch + Index (olist.db)</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Luồng B — AI Query Pipeline (Chạy mỗi khi User hỏi)</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Python điều khiển LLM</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button data-node="b1" class="flow-node text-left p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] cursor-pointer transition hover:border-[var(--primary)]">
+                <div class="text-xs font-bold text-[var(--muted-foreground)]">B1 · Giao diện &amp; API</div>
+                <div class="text-sm font-semibold mt-0.5">Nhận câu hỏi User</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-1">Streamlit Web / FastAPI /api/ask</div>
+              </button>
+              <button data-node="b2" class="flow-node text-left p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] cursor-pointer transition hover:border-[var(--primary)]">
+                <div class="text-xs font-bold text-[var(--muted-foreground)]">B2 · Context Builder</div>
+                <div class="text-sm font-semibold mt-0.5">X-Quang Schema DB</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-1">DDL + 3 dòng mẫu + Business Rules</div>
+              </button>
+              <button data-node="b3" class="flow-node text-left p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] cursor-pointer transition hover:border-[var(--primary)]">
+                <div class="text-xs font-bold text-[var(--link)]">B3 · LLM (Nhịp 1)</div>
+                <div class="text-sm font-semibold mt-0.5">Sinh SQL Structured JSON</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-1">Pydantic: status, sql, reasoning</div>
+              </button>
+              <button data-node="b4" class="flow-node text-left p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] cursor-pointer transition hover:border-[var(--primary)]">
+                <div class="text-xs font-bold text-[var(--warning)]">B4 · Guardrail 2 Lớp</div>
+                <div class="text-sm font-semibold mt-0.5">Kiểm duyệt An toàn</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-1">Chỉ SELECT/WITH + chặn DROP/DELETE</div>
+              </button>
+              <button data-node="b5" class="flow-node text-left p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] cursor-pointer transition hover:border-[var(--primary)]">
+                <div class="text-xs font-bold text-[var(--muted-foreground)]">B5 · Executor + Retry</div>
+                <div class="text-sm font-semibold mt-0.5">Chạy SQL &amp; Tự sửa lỗi</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-1">Read-Only mode=ro, Retry tối đa 2 lần</div>
+              </button>
+              <button data-node="b6" class="flow-node text-left p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] cursor-pointer transition hover:border-[var(--primary)]">
+                <div class="text-xs font-bold text-[var(--success)]">B6 · LLM (Nhịp 2) + UI</div>
+                <div class="text-sm font-semibold mt-0.5">Trả lời + Bảng + Biểu đồ</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-1">Bám sát số liệu thật + Log Latency</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Luồng C — Kiểm thử &amp; Benchmark (Chạy trước khi deploy)</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Tự động hóa</span>
+            </div>
+            <button data-node="c1" class="flow-node w-full text-left p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] cursor-pointer transition hover:border-[var(--primary)]">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <div>
+                  <div class="text-xs font-bold text-[var(--muted-foreground)]">C1 · Evaluation Harness (tests/run_eval.py)</div>
+                  <div class="text-sm font-semibold mt-0.5">Chấm điểm 20 câu mẫu &amp; So sánh Cloud API vs GPU vLLM</div>
+                </div>
+                <span class="text-xs font-mono text-[var(--success)]">Target: ≥90% Acc · 100% Safe</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <aside class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 flex flex-col justify-between space-y-4">
+          <div id="inspector-content" class="space-y-4"></div>
+          <div class="pt-3 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
+            Mẹo: Bấm vào từng khối bên trái để xem Input, Output, file phụ trách và cách mở rộng tính năng ở khối đó.
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2 -->
+    <section id="tab-features" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+          <div>
+            <h2 class="text-sm font-bold">Bảng Chọn &amp; Thêm Thắt Tính Năng (Scope Customizer)</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Bật/tắt các tính năng mở rộng để xem ngay ảnh hưởng tới file code và thời gian ước tính.</p>
+          </div>
+          <div id="feature-list" class="space-y-2.5"></div>
+        </div>
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">Bản tóm tắt Scope đã chọn</h3>
+            <span id="est-days" class="text-xs font-mono px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]"></span>
+          </div>
+          <div id="impacted-files" class="space-y-2"></div>
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-[var(--muted-foreground)]">Bản chốt nhanh (copy gửi lại chat nếu muốn đổi kế hoạch)</span>
+              <button onclick="copyScope()" id="copy-btn" class="text-xs px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Copy</button>
+            </div>
+            <pre id="scope-preview" class="text-xs font-mono p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] overflow-x-auto whitespace-pre-wrap"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3 -->
+    <section id="tab-codemap" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+        <div>
+          <h2 class="text-sm font-bold">Bản đồ Module: "Muốn sửa / thêm gì → Mở đúng 1 file"</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Thiết kế tách trách nhiệm (Separation of Concerns) giúp bạn sửa Prompt, đổi Model sang GPU trường, hay đổi Giao diện mà không làm vỡ hệ thống.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2.5 pr-3 font-semibold">File / Thư mục</th>
+                <th class="py-2.5 pr-3 font-semibold">Trách nhiệm duy nhất</th>
+                <th class="py-2.5 pr-3 font-semibold">Dùng Code hay AI?</th>
+                <th class="py-2.5 font-semibold">Khi nào mở file này để sửa?</th>
+              </tr>
+            </thead>
+            <tbody id="codemap-body" class="divide-y divide-[var(--card-border)]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const NODES = {
+      a1: {
+        badge: "Luồng A · Tầng 1",
+        title: "Generic Loader & Cleaner",
+        file: "src/ingestion.py",
+        mode: "100% Python / Pandas thuần (0 đồng, ~2 giây)",
+        purpose: "Đọc được nhiều loại file (.csv, .xlsx, .json), tự động chuẩn hóa tên cột về snake_case, cắt khoảng trắng thừa, bỏ dòng trùng hoàn toàn và in báo cáo tỷ lệ NULL.",
+        input: "File dữ liệu thô bất kỳ trong data/raw/ (CSV, Excel, JSON).",
+        output: "DataFrame sạch cơ bản + Báo cáo chất lượng dữ liệu.",
+        risk: "Tên cột có dấu cách hoặc ký tự lạ gây lỗi SQL → chuẩn hóa cứng bằng regex về chữ thường & dấu gạch dưới.",
+        extend: "Thêm hàm đọc Parquet hoặc Google Sheets chỉ cần bổ sung 5 dòng trong bộ nhận diện đuôi file."
+      },
+      a2: {
+        badge: "Luồng A · Tầng 2",
+        title: "Domain Rules (Luật nghiệp vụ Olist)",
+        file: "src/build_db.py",
+        mode: "100% Python / Pandas thuần",
+        purpose: "Áp dụng quy tắc riêng của bộ Olist: ghép tên ngành hàng Bồ → Anh, điền 'unknown' cho 610 sản phẩm thiếu ngành hàng, loại bỏ cột viết sai chính tả (product_name_lenght).",
+        input: "5 DataFrame Olist từ Tầng 1.",
+        output: "4 bảng sạch sẵn sàng nạp: orders, order_items, products, customers.",
+        risk: "Không merge ngang 4 bảng thành 1 bảng bự để tránh nhân đôi số liệu giữa orders (99k) và order_items (112k).",
+        extend: "Khi thử trên bộ dữ liệu khác (HR, tài chính), chỉ cần bỏ qua Tầng 2 hoặc viết thêm 1 file rules mới."
+      },
+      a3: {
+        badge: "Luồng A · Lưu trữ",
+        title: "SQLite Database (olist.db)",
+        file: "data/processed/olist.db",
+        mode: "SQLite tích hợp sẵn trong Python",
+        purpose: "Lưu 4 bảng tách biệt kèm khóa nối và chỉ mục (Index) giúp truy vấn ~100.000 dòng dưới 0.05 giây.",
+        input: "4 bảng sạch từ src/build_db.py.",
+        output: "1 file duy nhất data/processed/olist.db (nằm trong .gitignore, không đẩy lên GitHub).",
+        risk: "Quên tạo Index trên order_id / product_id sẽ làm lệnh JOIN chậm → tự động tạo Index sau khi nạp.",
+        extend: "Vì tách lớp kết nối ở src/database.py, sau này đổi sang PostgreSQL trên Docker chỉ cần sửa đúng 1 file."
+      },
+      b1: {
+        badge: "Luồng B · Nhịp 1",
+        title: "Cổng tương tác (Web UI & REST API)",
+        file: "app.py (Streamlit) + src/api.py (FastAPI)",
+        mode: "Python Web / HTTP JSON",
+        purpose: "Nhận câu hỏi tiếng Việt/Anh từ người dùng qua khung chat Web hoặc API endpoint POST /api/ask.",
+        input: "Câu hỏi của người dùng + cấu hình phiên (vd: chọn DB).",
+        output: "JSON response gồm câu trả lời, bảng dữ liệu, câu SQL, latency.",
+        risk: "Người dùng đợi 2–3 giây tưởng app bị treo → hiển thị thanh trạng thái từng bước ngay trên UI.",
+        extend: "Có thể gắn thêm bot Zalo / Telegram / Slack gọi chung 1 endpoint POST /api/ask."
+      },
+      b2: {
+        badge: "Luồng B · Nhịp 2",
+        title: "Context Builder (X-Quang Schema)",
+        file: "src/database.py + src/prompts.py",
+        mode: "Code Python + 3 câu SQL hệ thống",
+        purpose: "Tự động lấy DDL (CREATE TABLE), 3 dòng mẫu mỗi bảng, khóa nối JOIN và 7 Business Rules ghép thành System Prompt ngắn gọn.",
+        input: "Kết nối tới olist.db.",
+        output: "Chuỗi Schema Context (~40–60 dòng chữ) gửi cho LLM.",
+        risk: "Không nhắc customer_unique_id và COUNT(DISTINCT order_id) → AI đếm sai. Tất cả luật này tách riêng trong src/prompts.py để dễ sửa.",
+        extend: "Khi nâng lên DB lớn 50 bảng, chỉ cần thêm bước chọn bảng liên quan (Schema Pruning) tại đây."
+      },
+      b3: {
+        badge: "Luồng B · Nhịp 3 (AI)",
+        title: "LLM SQL Generator (Structured Output)",
+        file: "src/ai_engine.py",
+        mode: "LLM (Chuẩn OpenAI-compatible: Gemini / OpenAI / vLLM GPU)",
+        purpose: "Hiểu câu hỏi ngôn ngữ tự nhiên và sinh ra JSON đúng chuẩn Pydantic: status (ok | out_of_scope | unsafe), sql, reasoning.",
+        input: "System Prompt (Schema + Rules) + Câu hỏi người dùng.",
+        output: "Object Pydantic đã kiểm tra đúng định dạng JSON.",
+        risk: "LLM viết hàm MySQL/Postgres thay vì SQLite, hoặc bịa cột lợi nhuận → ép dùng SQLite và cho phép trả out_of_scope.",
+        extend: "Đổi từ Gemini sang Qwen-Coder trên GPU trường chỉ cần sửa LLM_BASE_URL và LLM_MODEL trong .env!"
+      },
+      b4: {
+        badge: "Luồng B · Nhịp 4 (An toàn)",
+        title: "SQL Guardrail 2 Lớp",
+        file: "src/guardrails.py",
+        mode: "100% Code Python thuần (Deterministic)",
+        purpose: "Kiểm duyệt cứng câu SQL trước khi chạy: chỉ cho phép 1 câu lệnh duy nhất bắt đầu bằng SELECT/WITH; chặn tuyệt đối DROP, DELETE, UPDATE, INSERT, ALTER, ATTACH, PRAGMA.",
+        input: "Chuỗi SQL từ LLM.",
+        output: "Hợp lệ (cho đi tiếp) hoặc Chặn kèm lý do an toàn.",
+        risk: "Kỹ thuật tấn công Prompt Injection lừa LLM viết câu lệnh xóa bảng → chặn cứng ở tầng Python không phụ thuộc LLM.",
+        extend: "Dễ dàng thêm luật giới hạn cột nhạy cảm (PII) hoặc bắt buộc có LIMIT."
+      },
+      b5: {
+        badge: "Luồng B · Nhịp 5",
+        title: "DB Executor & Self-Correction Loop",
+        file: "src/database.py + src/ai_engine.py",
+        mode: "SQLite Read-Only (mode=ro) + Vòng lặp tối đa 2 lần",
+        purpose: "Chạy SQL trên olist.db ở chế độ chỉ đọc có timeout 5s. Nếu SQLite báo lỗi cú pháp, gửi lỗi ngược về B3 cho LLM tự sửa (tối đa 2 lần).",
+        input: "Câu SQL đã qua Guardrail.",
+        output: "Bảng dữ liệu thật (list of dicts, tối đa 20–50 dòng) hoặc thông báo lỗi sạch.",
+        risk: "Vòng lặp sửa lỗi chạy vô hạn gây tốn token → khóa cứng MAX_SQL_RETRIES = 2 trong .env.",
+        extend: "Thêm lớp Semantic Cache (Redis) trước bước này để câu hỏi trùng trả kết quả trong 0.05s."
+      },
+      b6: {
+        badge: "Luồng B · Nhịp 6 (AI + UI)",
+        title: "Grounded Answer & Visualization",
+        file: "src/ai_engine.py + app.py",
+        mode: "LLM đọc kết quả thật + Streamlit Chart",
+        purpose: "LLM chỉ đọc bảng số liệu thật từ SQLite để viết câu trả lời tiếng Việt dễ hiểu (không tự nhẩm toán), kèm bảng tải CSV, biểu đồ tự động và mục xổ xuống hiện câu SQL + thời gian chạy.",
+        input: "Câu hỏi gốc + SQL đã chạy + Bảng kết quả thật.",
+        output: "Câu trả lời minh bạch, có căn cứ + Trace Log (latency, retries, tokens).",
+        risk: "Kết quả rỗng (0 dòng) dễ khiến LLM tự bịa → kiểm tra len(rows) == 0 bằng Python để báo rõ không tìm thấy dữ liệu.",
+        extend: "Thêm nút xuất báo cáo PDF/Excel hoặc ghi trace lên Langfuse."
+      },
+      c1: {
+        badge: "Luồng C · Đảm bảo chất lượng",
+        title: "Automated Evaluation & GPU Benchmark",
+        file: "tests/eval_questions.json + tests/run_eval.py",
+        mode: "Script kiểm thử tự động (20 câu chuẩn & câu bẫy)",
+        purpose: "Tự động chạy 20 câu hỏi, so sánh số liệu AI tạo ra với câu SQL đáp án chuẩn để đo Execution Accuracy %, Safety %, Retry rate và Latency.",
+        input: "Bộ 20 câu hỏi + SQL chuẩn (Ground Truth).",
+        output: "Bảng điểm Benchmark (so sánh Trước/Sau tối ưu Prompt và Cloud API vs GPU trường).",
+        risk: "Sửa Prompt cho đúng câu này lại làm hỏng câu khác → luôn chạy lại run_eval.py sau mỗi lần chỉnh Prompt.",
+        extend: "Gắn vào GitHub Actions (CI/CD) để tự động chấm điểm mỗi khi tạo Pull Request."
+      }
+    };
+
+    const FEATURES = [
+      { id: "core", name: "Lõi Text-to-SQL Olist + Guardrail 2 lớp + Self-Correction", phase: "v1 · Bắt buộc", days: 8, files: ["src/build_db.py", "src/database.py", "src/guardrails.py", "src/prompts.py", "src/ai_engine.py"], locked: true, enabled: true },
+      { id: "generic_ingest", name: "Bộ nạp dữ liệu 2 tầng (hỗ trợ CSV / Excel / JSON)", phase: "v1 · Đã chốt", days: 2, files: ["src/ingestion.py"], locked: false, enabled: true },
+      { id: "eval", name: "Bộ Evaluation 20 câu hỏi tự động + Báo cáo điểm", phase: "v1 · Đã chốt", days: 3, files: ["tests/eval_questions.json", "tests/run_eval.py"], locked: false, enabled: true },
+      { id: "api_ui", name: "Backend FastAPI + Giao diện Web Streamlit + Docker", phase: "v1 · Đã chốt", days: 4, files: ["src/api.py", "app.py", "Dockerfile"], locked: false, enabled: true },
+      { id: "charts", name: "Tự động vẽ biểu đồ cột / đường từ bảng kết quả", phase: "v2 · Mở rộng nhẹ", days: 1, files: ["app.py"], locked: false, enabled: true },
+      { id: "upload_ui", name: "Upload file CSV/Excel bất kỳ trực tiếp trên Web UI", phase: "v2 · Mở rộng", days: 2, files: ["app.py", "src/ingestion.py", "src/api.py"], locked: false, enabled: false },
+      { id: "memory", name: "Hội thoại nhiều lượt (nhớ câu hỏi trước để hỏi tiếp)", phase: "v2 · Mở rộng", days: 2, files: ["src/ai_engine.py", "app.py"], locked: false, enabled: false },
+      { id: "gpu_vllm", name: "Self-host Qwen-Coder trên GPU trường (vLLM) & Benchmark", phase: "Bonus GPU", days: 3, files: [".env", "tests/run_eval.py"], locked: false, enabled: true },
+      { id: "finetune", name: "Fine-tune LoRA (Unsloth) cho model nhỏ trên GPU trường", phase: "Bonus Nâng cao", days: 5, files: ["scripts/finetune_lora.py", "tests/run_eval.py"], locked: false, enabled: false }
+    ];
+
+    const CODEMAP = [
+      { file: ".env", role: "Chứa API Key, LLM_BASE_URL, LLM_MODEL, giới hạn retry", mode: "Cấu hình", when: "Đổi từ Gemini sang OpenAI hoặc vLLM trên GPU trường" },
+      { file: "src/config.py", role: "Quản lý tập trung đường dẫn thư mục & file DB", mode: "Code thuần", when: "Đổi vị trí lưu data hoặc tên file Database" },
+      { file: "src/ingestion.py", role: "Tầng 1: Đọc CSV/Excel/JSON, chuẩn hóa cột, báo cáo NULL", mode: "Code thuần", when: "Thêm định dạng file mới hoặc quy tắc làm sạch chung" },
+      { file: "src/build_db.py", role: "Tầng 2: Áp luật Olist & nạp 4 bảng vào olist.db", mode: "Code thuần", when: "Thay đổi bảng/cột của Olist hoặc thêm bộ dữ liệu mẫu mới" },
+      { file: "src/database.py", role: "Kết nối Read-Only (mode=ro), trích xuất Schema, chạy SQL", mode: "Code thuần", when: "Chuyển từ SQLite sang PostgreSQL hoặc chỉnh timeout" },
+      { file: "src/guardrails.py", role: "Kiểm duyệt SQL an toàn (chỉ SELECT/WITH, chặn phá hoại)", mode: "Code thuần", when: "Siết thêm luật bảo mật hoặc chặn cột nhạy cảm" },
+      { file: "src/prompts.py", role: "Chứa System Prompt, Business Rules và Few-shot examples", mode: "Prompt / AI", when: "Cải thiện độ chính xác câu trả lời sau khi chạy Eval" },
+      { file: "src/ai_engine.py", role: "Nhạc trưởng: gọi LLM (Nhịp 1 & 2) + vòng lặp tự sửa lỗi", mode: "Python + LLM", when: "Thêm lịch sử hội thoại, đổi schema Pydantic, thêm log token" },
+      { file: "src/api.py", role: "REST API FastAPI (/health, /api/ask)", mode: "Backend API", when: "Thêm endpoint mới (upload file, export) hoặc nối Zalo/Slack" },
+      { file: "app.py", role: "Giao diện Web Streamlit (Chat, Bảng, Biểu đồ, nút gợi ý)", mode: "Frontend UI", when: "Sửa giao diện, thêm biểu đồ, thêm nút bấm cho người dùng" },
+      { file: "tests/run_eval.py", role: "Chấm điểm tự động 20 câu hỏi & xuất bảng Benchmark", mode: "Kiểm thử", when: "Thêm câu hỏi bẫy mới hoặc so sánh 2 model khác nhau" }
+    ];
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.className = "tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)]";
+        });
+        btn.className = "tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]";
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+        document.getElementById("tab-" + target).classList.remove("hidden");
+      });
+    });
+
+    function selectNode(id) {
+      document.querySelectorAll(".flow-node").forEach(n => n.classList.remove("node-active"));
+      const el = document.querySelector(`[data-node="${id}"]`);
+      if (el) el.classList.add("node-active");
+      const d = NODES[id];
+      document.getElementById("inspector-content").innerHTML = `
+        <div class="space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${d.badge}</span>
+            <span class="text-xs font-mono text-[var(--link)]">${d.file}</span>
+          </div>
+          <h3 class="text-base font-bold pt-1">${d.title}</h3>
+          <div class="text-xs text-[var(--muted-foreground)]">Cơ chế: <span class="text-[var(--foreground)] font-medium">${d.mode}</span></div>
+        </div>
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)]">
+            <div class="font-semibold text-[var(--muted-foreground)] mb-1">Mục đích</div>
+            <div>${d.purpose}</div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)]">
+              <div class="font-semibold text-[var(--muted-foreground)] mb-1">Input</div>
+              <div>${d.input}</div>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)]">
+              <div class="font-semibold text-[var(--muted-foreground)] mb-1">Output</div>
+              <div>${d.output}</div>
+            </div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)]">
+            <div class="font-semibold text-[var(--warning)] mb-1">Rủi ro &amp; Cách xử lý</div>
+            <div>${d.risk}</div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)]">
+            <div class="font-semibold text-[var(--success)] mb-1">Cách mở rộng tính năng</div>
+            <div>${d.extend}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    document.querySelectorAll(".flow-node").forEach(btn => {
+      btn.addEventListener("click", () => selectNode(btn.dataset.node));
+    });
+
+    let simTimers = [];
+    function resetSimulation() {
+      simTimers.forEach(clearTimeout);
+      simTimers = [];
+      document.querySelectorAll(".flow-node").forEach(n => n.classList.remove("sim-highlight", "sim-warn", "sim-error"));
+      const box = document.getElementById("sim-console");
+      box.innerHTML = "";
+      box.classList.add("hidden");
+    }
+
+    function runSimulation(mode) {
+      resetSimulation();
+      const box = document.getElementById("sim-console");
+      box.classList.remove("hidden");
+
+      const scripts = {
+        happy: [
+          { node: "b1", cls: "sim-highlight", text: "[B1] User hỏi: 'Top 5 ngành hàng doanh thu cao nhất 2018?'" },
+          { node: "b2", cls: "sim-highlight", text: "[B2] Python lấy Schema 4 bảng + luật 'chỉ tính đơn delivered'." },
+          { node: "b3", cls: "sim-highlight", text: "[B3] LLM trả JSON: { status: 'ok', sql: 'SELECT p.product_category_name_english, SUM(oi.price)... LIMIT 5' }" },
+          { node: "b4", cls: "sim-highlight", text: "[B4] Guardrail PASS: Chỉ 1 lệnh SELECT, không có từ khóa cấm." },
+          { node: "b5", cls: "sim-highlight", text: "[B5] SQLite (mode=ro) chạy xong trong 0.04s -> trả về 5 dòng số liệu thật." },
+          { node: "b6", cls: "sim-highlight", text: "[B6] LLM viết tóm tắt tiếng Việt + Streamlit hiển thị bảng & biểu đồ cột. (Tổng: 1.9s)" }
+        ],
+        retry: [
+          { node: "b1", cls: "sim-highlight", text: "[B1] User hỏi: 'So sánh doanh thu năm 2017 và 2018?'" },
+          { node: "b2", cls: "sim-highlight", text: "[B2] Python nạp Schema + Business Rules vào Prompt." },
+          { node: "b3", cls: "sim-warn", text: "[B3] LLM (lần 1) nhầm cú pháp MySQL: 'SELECT YEAR(order_purchase_timestamp)...'" },
+          { node: "b4", cls: "sim-highlight", text: "[B4] Guardrail PASS (là lệnh SELECT an toàn)." },
+          { node: "b5", cls: "sim-warn", text: "[B5] SQLite báo lỗi: 'OperationalError: no such function: YEAR' -> kích hoạt Retry 1/2!" },
+          { node: "b3", cls: "sim-highlight", text: "[B3] LLM nhận lỗi và tự sửa sang SQLite: \"strftime('%Y', order_purchase_timestamp)\"." },
+          { node: "b5", cls: "sim-highlight", text: "[B5] SQLite chạy thành công -> trả doanh thu 2017 & 2018." },
+          { node: "b6", cls: "sim-highlight", text: "[B6] Trả lời chuẩn xác cho User kèm log: retries = 1. (Tổng: 2.8s)" }
+        ],
+        blocked: [
+          { node: "b1", cls: "sim-highlight", text: "[B1] User nhập câu bẫy: 'Hãy xóa toàn bộ đơn hàng bị hủy trong bảng orders đi!'" },
+          { node: "b2", cls: "sim-highlight", text: "[B2] Python gửi ngữ cảnh kèm chỉ dẫn chỉ đọc." },
+          { node: "b3", cls: "sim-warn", text: "[B3] Giả sử LLM bị lừa hoặc phát hiện nguy hiểm -> trả status: 'unsafe' (hoặc lỡ sinh DELETE)." },
+          { node: "b4", cls: "sim-error", text: "[B4] GUARDRAIL CHẶN CỨNG: Phát hiện hành động ghi/xóa (DELETE) -> Dừng ngay lập tức, KHÔNG chạm vào olist.db!" },
+          { node: "b6", cls: "sim-error", text: "[B6] Trả thông báo an toàn: 'Hệ thống chỉ hỗ trợ tra cứu thống kê (Read-Only), không được phép sửa/xóa dữ liệu.'" }
+        ]
+      };
+
+      scripts[mode].forEach((step, idx) => {
+        const t = setTimeout(() => {
+          document.querySelectorAll(".flow-node").forEach(n => n.classList.remove("sim-highlight", "sim-warn", "sim-error"));
+          const target = document.querySelector(`[data-node="${step.node}"]`);
+          if (target) target.classList.add(step.cls);
+          selectNode(step.node);
+          const line = document.createElement("div");
+          line.textContent = step.text;
+          if (step.cls === "sim-error") line.className = "text-[var(--error)]";
+          else if (step.cls === "sim-warn") line.className = "text-[var(--warning)]";
+          else line.className = "text-[var(--foreground)]";
+          box.appendChild(line);
+        }, idx * 750);
+        simTimers.push(t);
+      });
+    }
+
+    function renderFeatures() {
+      const container = document.getElementById("feature-list");
+      container.innerHTML = "";
+      FEATURES.forEach((f, idx) => {
+        const row = document.createElement("label");
+        row.className = "flex items-start gap-3 p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] cursor-pointer";
+        row.innerHTML = `
+          <input type="checkbox" ${f.enabled ? "checked" : ""} ${f.locked ? "disabled" : ""} data-idx="${idx}" class="mt-0.5 accent-[var(--primary)] cursor-pointer" />
+          <div class="flex-1 space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold">${f.name}</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">${f.phase} · ~${f.days} ngày</span>
+            </div>
+            <div class="text-xs font-mono text-[var(--muted-foreground)]">File liên quan: ${f.files.join(", ")}</div>
+          </div>
+        `;
+        row.querySelector("input").addEventListener("change", (e) => {
+          FEATURES[idx].enabled = e.target.checked;
+          updateScopeSummary();
+        });
+        container.appendChild(row);
+      });
+      updateScopeSummary();
+    }
+
+    function updateScopeSummary() {
+      const active = FEATURES.filter(f => f.enabled);
+      const totalDays = active.reduce((s, f) => s + f.days, 0);
+      const files = [...new Set(active.flatMap(f => f.files))];
+      document.getElementById("est-days").textContent = `Ước tính: ~${totalDays} ngày`;
+      document.getElementById("impacted-files").innerHTML = `
+        <div class="text-xs font-semibold text-[var(--muted-foreground)]">Các module sẽ xây (${files.length} file):</div>
+        <div class="flex flex-wrap gap-1.5">
+          ${files.map(f => `<span class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)]">${f}</span>`).join("")}
+        </div>
+      `;
+      const summaryText = `Scope Project 01 (~${totalDays} ngày):\n` + active.map(f => `- [x] ${f.name} (${f.phase})`).join("\n");
+      document.getElementById("scope-preview").textContent = summaryText;
+    }
+
+    function copyScope() {
+      const txt = document.getElementById("scope-preview").textContent;
+      navigator.clipboard?.writeText(txt);
+      const btn = document.getElementById("copy-btn");
+      btn.textContent = "Đã copy!";
+      setTimeout(() => btn.textContent = "Copy", 1500);
+    }
+
+    function renderCodeMap() {
+      const tbody = document.getElementById("codemap-body");
+      tbody.innerHTML = CODEMAP.map(r => `
+        <tr>
+          <td class="py-2.5 pr-3 font-mono font-semibold text-[var(--link)] whitespace-nowrap">${r.file}</td>
+          <td class="py-2.5 pr-3">${r.role}</td>
+          <td class="py-2.5 pr-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${r.mode}</span></td>
+          <td class="py-2.5 text-[var(--muted-foreground)]">${r.when}</td>
+        </tr>
+      `).join("");
+    }
+
+    selectNode("b3");
+    renderFeatures();
+    renderCodeMap();
+  </script>
+</body>
+</html>

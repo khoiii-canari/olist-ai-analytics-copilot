@@ -1,0 +1,26 @@
+# Python virtual environment & cache
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+
+# Secrets & environment variables (KHÔNG BAO GIỜ đẩy API key lên GitHub!)
+.env
+.env.local
+
+# Raw & processed datasets (file nặng -> giữ local, hướng dẫn tải trong data/README.md)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Local practice / scratch files
+playground/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
